@@ -42,30 +42,41 @@
 
         let musicVolume = 0.3;
 
+        const volumePill = new Rectangle(300, 56, white, null, null, 28).pos(
+          30,
+          30,
+          RIGHT,
+          TOP,
+        );
+
+        const speaker = new Shape(30, 30).addTo(volumePill).loc(18, 14);
+        speaker.graphics
+          .f(black)
+          .mt(2, 10)
+          .lt(8, 10)
+          .lt(15, 4)
+          .lt(15, 26)
+          .lt(8, 20)
+          .lt(2, 20)
+          .cp();
+
+        new Label("Music", 22, null, black).loc(58, 15, volumePill);
+
         const volumeSlider = new Slider({
           min: 0,
           max: 1,
           step: 0.01,
           currentValue: musicVolume,
-          barLength: 160,
-          barWidth: 8,
-          barColor: white,
-          button: new Button({
-            width: 28,
-            height: 28,
-            backgroundColor: blue,
-            label: "",
-            corner: 14,
-          }),
+          barLength: 130,
+          barWidth: 6,
+          barColor: "#d0d0d0",
+          button: new Circle(11, black),
         })
-          .pos(40, 60, RIGHT, TOP)
+          .loc(145, 22, volumePill)
           .change(() => {
             musicVolume = volumeSlider.currentValue;
             if (music) music.volume = musicVolume; // the music starts after the name
           });
-
-        new Label("VOLUME", 20, null, white).pos(40, 25, RIGHT, TOP);
-
         function stopEverything() {
           if (timer) timer.clear();
           if (emitter) emitter.dispose();
