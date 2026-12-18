@@ -46,15 +46,15 @@
         new Rectangle(
           300,
           56,
-          white.toAlpha(0.15),
-          white.toAlpha(0.5),
+          black.toAlpha(0.15),
+          yellow.toAlpha(0.5),
           2,
           28,
         ).addTo(volumePill);
 
-        const speaker = new Shape(30, 30).addTo(volumePill).loc(18, 14);
+        const speaker = new Shape(30, 30,).addTo(volumePill).loc(18, 14);
         speaker.graphics
-          .f(white)
+          .f(yellow)
           .mt(2, 10)
           .lt(8, 10)
           .lt(15, 4)
@@ -63,7 +63,7 @@
           .lt(2, 20)
           .cp();
 
-        new Label("Music", 22, null, white).loc(95, 18, volumePill);
+        new Label("Music", 22, null, yellow).loc(95, 18, volumePill);
 
         const volumeSlider = new Slider({
           min: 0,
@@ -72,8 +72,8 @@
           currentValue: musicVolume,
           barLength: 130,
           barWidth: 6,
-          barColor: white.toAlpha(0.35),
-          button: new Circle(11, white),
+          barColor: yellow.toAlpha(0.35),
+          button: new Circle(11, yellow),
         })
           .loc(145, 28, volumePill)
           .change(() => {
