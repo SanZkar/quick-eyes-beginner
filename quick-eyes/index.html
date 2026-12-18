@@ -1,0 +1,393 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>ZIM - Code Creativity</title>
+
+    <script type="module">
+      import "https://zimjs.org/cdn/020/zim";
+
+      new Frame(
+        FIT,
+        1024,
+        768,
+        darker,
+        darker,
+        ready,
+        ["gf_Righteous", "background.jpg", "music.mp3"],
+        "assets/",
+      );
+      function ready() {
+        let holder;
+        let music;
+        let player;
+        let emitter;
+        let timer;
+
+        let scores = [];
+        if (localStorage.getItem("quickEyes")) {
+          scores = JSON.parse(localStorage.getItem("quickEyes"));
+        }
+
+        const games = ["Reaction", "Go / No-Go"];
+        const units = [" ms", "%"];
+
+        new Pic("background.jpg")
+          .scaleTo()
+          .center()
+          .noMouse()
+          .effect(new BlurEffect(6, 6, 2));
+
+        STYLE = { font: "Righteous", align: CENTER, shadowBlur: -1 };
+
+        let musicVolume = 0.3;
+
+        const volumeSlider = new Slider({
+          min: 0,
+          max: 1,
+          step: 0.01,
+          currentValue: musicVolume,
+          barLength: 160,
+          barWidth: 8,
+          barColor: white,
+          button: new Button({
+            width: 28,
+            height: 28,
+            backgroundColor: blue,
+            label: "",
+            corner: 14,
+          }),
+        })
+          .pos(40, 60, RIGHT, TOP)
+          .change(() => {
+            musicVolume = volumeSlider.currentValue;
+            if (music) music.volume = musicVolume; // the music starts after the name
+          });
+
+        new Label("VOLUME", 20, null, white).pos(40, 25, RIGHT, TOP);
+
+        function stopEverything() {
+          if (timer) timer.clear();
+          if (emitter) emitter.dispose();
+          timer = null;
+          emitter = null;
+        }
+
+        function newScreen(title) {
+          stopEverything();
+          if (holder) holder.dispose();
+          holder = new Container(W, H).addTo(S, 1);
+          if (title) {
+            new Rectangle(W, 110, black.toAlpha(0.75)).addTo(holder).noMouse();
+            new Label(title, 44, null, yellow).loc(W / 2, 30, holder).noMouse();
+            new Button({
+              width: 140,
+              height: 50,
+              backgroundColor: blue,
+              label: new Label("MENU", 22, null, black),
+            })
+              .loc(30, 30, holder)
+              .tap(part2);
+          }
+        }
+
+        function makePanel() {
+          return new Rectangle(900, 500, black.toAlpha(0.75), yellow, 3, 30)
+            .center(holder)
+            .mov(0, 56);
+        }
+
+        function makeSparkles() {
+          emitter = new Emitter({
+            obj: new Circle(6, [yellow, pink, blue, green]),
+            force: { min: 2, max: 5 },
+            num: 10,
+            gravity: 5,
+            startPaused: true,
+          }).addTo(holder);
+        }
+
+        function addScore(game, score) {
+          scores.push({ name: player, game: game, score: score });
+          localStorage.setItem("quickEyes", JSON.stringify(scores));
+        }
+
+        function showResult(title, text) {
+          stopEverything();
+          const content = new Container(500, 260);
+          new Label(title, 40, null, yellow).loc(250, 36, content);
+          new Label(text, 26, null, white).loc(250, 124, content);
+          new Label("tap to go back to the menu", 18, null, light).loc(
+            250,
+            204,
+            content,
+          );
+          new Pane(content, darker, white, 540, 300).show(part2);
+        }
+
+        function part1() {
+          newScreen();
+
+          new Rectangle(620, 420, black.toAlpha(0.75), yellow, 3, 30).center(
+            holder,
+          );
+          new Label("QUICK EYES", 70, null, yellow).loc(W / 2, 208, holder);
+          new Label("Type your name", 28, null, white).loc(W / 2, 313, holder);
+
+          const nameInput = new TextInput({
+            width: 400,
+            size: 30,
+            placeholder: "your name",
+            maxLength: 10,
+            style: false,
+          })
+            .center(holder)
+            .mov(0, 15);
+
+          new Button({
+            width: 220,
+            height: 64,
+            backgroundColor: green,
+            label: new Label("PLAY", 30, null, black),
+          })
+            .center(holder)
+            .mov(0, 120)
+            .tap(() => {
+              if (nameInput.text == "") return;
+              player = nameInput.text;
+              part2();
+              if (!music)
+                music = new Aud("music.mp3").play({
+                  volume: musicVolume,
+                  loop: true,
+                });
+            });
+        }
+        part1();
+
+        function part2() {
+          newScreen();
+
+          new Label("QUICK EYES", 64, null, yellow).loc(W / 2, 52, holder);
+          new Label("Hi " + player + "! Pick a game", 26, null, white).loc(
+            W / 2,
+            144,
+            holder,
+          );
+
+          const parts = [part3, part4];
+          const colors = [green, pink];
+          loop(games, (game, i) => {
+            const x = i == 0 ? W / 2 - 190 : W / 2 + 190; // left or right
+            const y = 310;
+            new Button({
+              width: 340,
+              height: 90,
+              corner: 20,
+              backgroundColor: colors[i],
+              label: new Label(game, 30, null, black),
+            })
+              .centerReg(holder)
+              .loc(x, y)
+              .tap(parts[i]);
+          });
+
+          new Button({
+            width: 300,
+            height: 70,
+            backgroundColor: yellow,
+            label: new Label("LEADERBOARD", 26, null, black),
+          })
+            .centerReg(holder)
+            .loc(W / 2, 470)
+            .tap(part5);
+
+          new Button({
+            width: 300,
+            height: 60,
+            backgroundColor: light,
+            label: new Label("CHANGE PLAYER", 22, null, black),
+          })
+            .centerReg(holder)
+            .loc(W / 2, 570)
+            .tap(part1);
+
+          S.update();
+        }
+
+        function part3() {
+          newScreen("Reaction Timer");
+          makePanel();
+
+          const light = new Circle(150, darker, white, 6).loc(
+            W / 2,
+            430,
+            holder,
+          );
+          const message = new Label("TAP TO START", 36, null, white)
+            .loc(W / 2, 408, holder)
+            .noMouse();
+          const info = new Label(
+            "Tap when the light turns GREEN",
+            24,
+            null,
+            zim.light,
+          ).loc(W / 2, 630, holder);
+
+          let state = "start";
+          let startTime;
+          const tries = [];
+
+          light.on("mousedown", () => {
+            if (state == "start" || state == "result") {
+              state = "wait";
+              light.color = red;
+              message.color = black;
+              message.text = "WAIT...";
+              timer = timeout(rand(1.5, 4, false), () => {
+                state = "go";
+                light.color = green;
+                message.text = "TAP!";
+                S.update();
+                startTime = Date.now();
+              });
+            } else if (state == "wait") {
+              timer.clear();
+              state = "result";
+              light.color = orange;
+              message.text = "TOO SOON!";
+            } else if (state == "go") {
+              const time = Date.now() - startTime;
+              tries.push(time);
+              state = "result";
+              light.color = darker;
+              message.color = white;
+              message.text = time + " ms";
+              info.text = "Try " + tries.length + " of 5 - tap the light again";
+
+              if (tries.length == 5) {
+                let total = 0;
+                loop(tries, (t) => {
+                  total += t;
+                });
+                const average = Math.round(total / 5);
+                addScore("Reaction", average);
+                showResult("Reaction Timer", "Average: " + average + " ms");
+              }
+            }
+
+            S.update();
+          });
+
+          S.update();
+        }
+
+        function part4() {
+          newScreen("Go / No-Go");
+          const panel = makePanel();
+
+          new Label(
+            "Tap for a green circle, NOT for a red triangle",
+            24,
+            null,
+            white,
+          ).loc(W / 2, 135, holder);
+          const feedback = new Label("", 30, null, yellow).loc(
+            W / 2,
+            630,
+            holder,
+          );
+
+          let round = 0;
+          let right = 0;
+          let shape;
+          let isGo;
+          let showing = false;
+
+          function nextShape() {
+            if (shape) shape.removeFrom();
+            S.update();
+            round++;
+            if (round > 15) return finish();
+            timer = timeout(rand(1, 2, false), () => {
+              isGo = rand() < 0.6;
+              if (isGo) shape = new Circle(90, green);
+              else shape = new Triangle(200, 200, 200, red);
+              shape.loc(W / 2, 440, holder).noMouse();
+              showing = true;
+              feedback.text = "";
+              S.update();
+
+              timer = timeout(1, () => {
+                showing = false;
+                if (isGo) {
+                  feedback.text = "Too slow!";
+                } else {
+                  right++;
+                  feedback.text = "Good - you did not tap!";
+                }
+                nextShape();
+              });
+            });
+          }
+
+          panel.on("mousedown", () => {
+            if (!showing) return;
+            showing = false;
+            timer.clear();
+            if (isGo) {
+              right++;
+              feedback.text = "Yes!";
+              emitter.loc(W / 2, 440).spurt(10);
+            } else {
+              feedback.text = "Oops - that was a triangle!";
+            }
+            nextShape();
+          });
+
+          function finish() {
+            const percent = Math.round((right / 15) * 100);
+            addScore("Go / No-Go", percent);
+            showResult("Go / No-Go", right + " of 15 right (" + percent + "%)");
+          }
+
+          makeSparkles();
+          nextShape();
+        }
+
+        function part5() {
+          newScreen("Leaderboard");
+
+          loop(games, (game, i) => {
+            const x = i == 0 ? W / 2 - 225 : W / 2 + 225; // left or right
+
+            new Rectangle(420, 500, black.toAlpha(0.75), yellow, 3, 20)
+              .centerReg(holder)
+              .loc(x, 420);
+            new Label(game, 28, null, yellow).loc(x, 189, holder);
+
+            const list = scores.filter((s) => s.game == game);
+            if (game == "Reaction") list.sort((a, b) => a.score - b.score);
+            else list.sort((a, b) => b.score - a.score);
+
+            if (list.length == 0)
+              new Label("no scores yet", 20, null, light).loc(x, 289, holder);
+            loop(list.slice(0, 8), (s, j) => {
+              const color = s.name == player ? green : white; // your scores are green
+              new Label(
+                j + 1 + ". " + s.name + "  " + s.score + units[i],
+                22,
+                null,
+                color,
+              ).loc(x, 250 + j * 46, holder);
+            });
+          });
+
+          S.update();
+        }
+      }
+    </script>
+    <meta name="viewport" content="width=device-width, user-scalable=no" />
+  </head>
+  <body></body>
+</html>
