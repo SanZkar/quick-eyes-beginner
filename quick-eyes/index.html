@@ -42,14 +42,15 @@
 
         let musicVolume = 0.3;
 
-        const volumePill = new Rectangle(
+        const volumePill = new Container(300, 56).pos(30, 30, RIGHT, TOP);
+        new Rectangle(
           300,
           56,
           white.toAlpha(0.15),
           white.toAlpha(0.5),
           2,
           28,
-        ).pos(30, 30, RIGHT, TOP);
+        ).addTo(volumePill);
 
         const speaker = new Shape(30, 30).addTo(volumePill).loc(18, 14);
         speaker.graphics
